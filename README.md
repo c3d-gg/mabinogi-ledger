@@ -8,8 +8,8 @@ A single-page checklist and progress tracker for Mabinogi's winter 2026 Arcana s
 
 - **Daily, weekly and monthly checklists** for the season's events (Master Plan, Pan's attendance, Erinn Adventure Pass, giveaway missions, shop runs)
 - **Reset timers in server time** (Pacific): daily reset at 7 AM, weekly reset on Thursday
-- **Event progress**: Pan stamps, Adventure Pass level, giveaway points, Arcana Awakening level, plus upcoming Hot Days and deadlines
-- **Ogham rune synergies** for your main Arcana, with which runes you already own
+- **Event progress**: Adventure Pass level, giveaway points, Arcana Awakening level (cap 50, with Awakening Skill rank), Tower of Erinn floor, plus upcoming Hot Days and deadlines
+- **Ogham rune synergies** for your main Arcana (all three per Arcana as of the Dec 17 update), with which runes you already own
 - **Gear vs best-in-slot table**
 
 ## Saving

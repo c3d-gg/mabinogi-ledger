@@ -101,8 +101,8 @@ ul.check li.done .t{color:var(--muted);text-decoration:line-through;text-decorat
 .timeline .now .when{color:var(--accent);font-weight:600}
 .timeline .past{opacity:.5}
 
-.syn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:640px){.syn{grid-template-columns:minmax(0,1fr)}}
+.syn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.syn{grid-template-columns:minmax(0,1fr)}}
 .syncard{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--sunk);display:flex;flex-direction:column;gap:8px}
 .runes{display:flex;flex-wrap:wrap;gap:6px}
 .runebtn{font:inherit;font-size:13px;border-radius:8px;padding:5px 10px;border:1px dashed var(--line);background:var(--surface);color:var(--muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
@@ -161,17 +161,22 @@ button.link{font:inherit;font-size:12px;background:none;border:0;color:var(--acc
 <script>
 (function(){
 "use strict";
-/* ---------- Season data (from the Nov 11 2026 patch notes & event posts) ---------- */
+/* ---------- Season data (from the Nov 11 & Dec 17 2026 patch notes & event posts) ---------- */
+// Optional item fields: from/until (reset-day keys, inclusive) limit when an item shows; towerHot shows it only on Sat/Sun.
 const DAILY=[
- {id:"scroll",t:"Claim today's Login Bonus Scroll reward",d:"On your Master Plan main. Scroll #1 has 35 rewards over the 35 days to Dec 17, so a missed day costs the last reward (EXP Selection Box ×5).",tag:["event","Master Plan"]},
- {id:"pan",t:"Get Pan's attendance stamp",d:"Stay online 15 min, or clear a daily Taillteann/Tara Shadow Mission, Crom Bás, Glenn Bearna, Tech Duinn, or 3 perfect part-time jobs.",tag:["event","Pan"]},
+ {id:"scroll",t:"Claim today's Login Bonus Scroll reward",d:"On your Master Plan main. Scroll #1 has 35 rewards over the 35 days to Dec 17, so a missed day costs the last reward (EXP Selection Box ×5).",tag:["event","Master Plan"],until:"2026-12-16"},
+ {id:"scroll2",t:"Claim today's Login Bonus Scroll #2 reward",d:"On your Master Plan main. Scroll #2 runs until the Jan 14 maintenance.",tag:["event","Master Plan"],from:"2026-12-17",until:"2027-01-13"},
+ {id:"pan",t:"Get Pan's attendance stamp",d:"Stay online 15 min, or clear a daily Taillteann/Tara Shadow Mission, Crom Bás, Glenn Bearna, Tech Duinn, or 3 perfect part-time jobs.",tag:["event","Pan"],until:"2026-12-16"},
+ {id:"tower",t:"Tower of Erinn: use today's 10 climbs",d:"Talk to Luti in Dunbarton. 100 floors, team of 3 NPC cards. Extra Entry Tickets cost 5 Tower Coins, up to 3 a day.",tag:["event","Tower"],from:"2026-12-17",until:"2027-03-17"},
+ {id:"tower-q",t:"Tower of Erinn: daily coin quests (up to 40 coins)",d:"Find an artifact 3 times (5) · defeat 100 enemies (5) · use 3 Shineseeker Orbs (5) · stay online 15/30/45 min (5/8/12). The orb quest needs an Arcana at Level 50.",tag:["event","Tower"],from:"2026-12-17",until:"2027-03-17"},
+ {id:"tower-hot",t:"Tower of Erinn weekend Hotday: log in on your registered character",d:"Sat and Sun only. 30 Tower Coins a day until Jan 21, then 60 until Feb 18, then 90.",tag:["event","Tower"],from:"2026-12-17",until:"2027-03-17",towerHot:true},
  {id:"buffs",t:"Pick your 7 Master Plan buffs",d:"Changes once per day. Skip on weekends — every buff is on from Fri to Mon 7 AM.",tag:["event","Master Plan"],weekdayOnly:true},
  {id:"training",t:"Season of Growth: clear any dungeon 5 times",d:"30,000 EXP, 20 Fever Coins, 10 Shineseeker Orbs. Relog after 7 AM if the quest is missing.",tag:["event","Master Plan"]},
  {id:"dan",t:"Pass an Advancement Test",d:"Rewards an extra Advancement Test Ticket. Can be done twice a day.",tag:["event","Master Plan"]},
  {id:"eap",t:"Erinn Adventure Pass: earn today's 280 Adventure EXP",d:"Daily missions reset at 7 AM. Weekends give 1.5×.",tag:["event","Pass"]},
  {id:"awaken",t:"Arcana Awakening EXP runs",d:"Brí Leith (2,000–2,200), Crom Bás Abyss (2,000), Glenn Bearna (1,500–1,900). These also drop Ogham Rune Boxes.",tag:["cond","After awakening"],needsAwaken:true},
  {id:"gm",t:"Grandmaster Missions",d:"Bonus Talent Seals on up to 3 clears a day during the Master Plan.",tag:["event","Master Plan"]},
- {id:"sm",t:"Daily Shadow Mission",d:"Counts for Pan's stamp and the Refined Armor weekly missions.",tag:["opt","Helps others"]},
+ {id:"sm",t:"Daily Shadow Mission",d:"Counts for the Refined Armor weekly missions.",tag:["opt","Helps others"]},
  {id:"research",t:"Buy Researcher solo passes if needed",d:"Next to the Poulnabrone. Uladh Adv. Hard 50k, Tech Duinn 100k, Rabbie 120k Gold. Each is limited to 3 a day.",tag:["opt","Optional"]}
 ];
 const WEEKLY=[
@@ -196,9 +201,10 @@ const SETUP=[
  {id:"seed",t:"Unlock Arcana Awakening",d:"[Guide] The Seed and the Soil. Needs one Arcana at Level 50 and Link Level 10."},
  {id:"neartite",t:"Trade leftover Neartite to Soraia",d:"For an Unrestricted Dungeon Pass or a Tech Duinn Party Pass."},
  {id:"eavan",t:"Register your Erinn Adventure Pass main with Eavan",d:"Dunbarton. Cannot be changed later."},
- {id:"stamp",t:"Register for Pan's attendance",d:"Boy in Need by the Unicorn Statue, Dunbarton."},
+ {id:"stamp",t:"Register for Pan's attendance",d:"Boy in Need by the Unicorn Statue, Dunbarton.",until:"2026-12-16"},
  {id:"sasha",t:"Rent from Sasha",d:"15×10 Master Plan inventory, two Level 200 Corgis (once per account), event gear."},
- {id:"pick",t:"Pick your giveaway weapon, armor and accessory types",d:"You can switch until you claim the reward."}
+ {id:"pick",t:"Pick your giveaway weapon, armor and accessory types",d:"You can switch until you claim the reward."},
+ {id:"luti",t:"Register your Tower of Erinn main with Luti",d:"Dunbarton. Start with [Guide] The Mysterious Scroll (needs Blaanid's First Memoir done or an Arcana unlocked). Gives 10,000 EXP, 50 Tower Coins, 5 Extra Entry Tickets and an Expedition Medal."}
 ];
 // Hot Day windows: Fri 7 AM → Mon 7 AM PT (keys are reset-days, inclusive Fri..Sun)
 const HOT=[
@@ -214,24 +220,28 @@ const HOT=[
 ];
 const DEADLINES=[
  {k:"2026-12-01",t:"Monthly limits reset (Core Shop)"},
- {k:"2026-12-15",t:"Arcana: New Awakening Part 2 (December, date TBA): a third synergy for every Arcana",tba:true},
  {k:"2026-12-16",t:"Last day for Pan's attendance stamps and Login Bonus Scroll #1 (both end at Dec 17 maintenance)"},
+ {k:"2026-12-17",t:"Arcana: New Awakening Part 2 and Tower of Erinn launch (Awakening cap 50, Awakening Skills, third rune synergy)"},
  {k:"2027-01-06",t:"Last day to claim leftover Pan rewards from Lorna"},
  {k:"2027-01-13",t:"Last day of the Master Plan, Erinn Adventure Pass and Login Bonus Scroll #2 (they end at Jan 14 maintenance)"},
- {k:"2027-01-20",t:"Last week to exchange giveaway rewards with Efflam"}
+ {k:"2027-01-20",t:"Last week to exchange giveaway rewards with Efflam"},
+ {k:"2027-03-17",t:"Last day of Tower of Erinn Season 1 (ends at Mar 18 maintenance)"}
 ];
 const ARCANA={
- "Elemental Knight":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Dynavolt Smash: Thunderblade",["Beithe","Coll","Cert"]],["Blazing Assault Slash: Full Combustion",["Nin","Ruis","Úr"]]]},
- "Alchemic Sharpshooter":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Tri-Assault: Concurrence",["Fearn","Idad","Ebhadh"]],["Aqua Volley: Torrent",["Sail","Dair","Edad"]]]},
- "Sacred Guardian":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Zealous Conviction: Enforcer",["Luis","Tinne","Onn"]],["Rend Armor: Bulwark",["Sail","Gort","Idad"]]]},
- "Explosive Vanguard":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Drill Charge: Whirlwind",["Nin","Dair","Peithe"]],["Dreadnought Burst: Detonator",["Beithe","Edad","Ebhadh"]]]},
- "Arsenal Gunner":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Heavy Artillery: Bombardment",["Fearn","Gort","Óir"]],["Detonation: Lock On",["Beithe","Úath","Iphin"]]]},
- "Melodic Puppeteer":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Cutting Chorus: Crescendo",["Luis","Gétal","Straiph"]],["Downbeat Drop: Ensemble",["Fearn","Muin","Iphin"]]]},
- "Blazing Brawler":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",syn:[["Piercing Gale: Charge",["Nin","Ailm","Emancholl"]],["Radiant Storm: Pinnacle",["Fearn","Cert","Uilleand"]]]},
- "Dark Diviner":{bonus:"Magic Attack Damage",syn:[["Polar Vortex: Hoarfrost",["Beithe","Straiph","Uilleand"]],["Shadow Flare: Purgation",["Luis","Úath","Onn"]]]},
- "Forbidden Alchemist":{bonus:"All Elemental Alchemic Damage",syn:[["Fangs of Stone: Compression",["Sail","Ailm","Ebhadh"]],["Chemical Carnival: Backdraft",["Luis","Coll","Úr"]]]},
- "Harmonic Saint":{bonus:"Healing Effect",syn:[["Pulse of Purification: Resonance",["Sail","Óir","Peithe"]],["Resonant Litany: Earsplitter",["Nin","Tinne","Muin"]]]}
+ "Elemental Knight":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Elemental Sundering",syn:[["Dynavolt Smash: Thunderblade",["Beithe","Coll","Cert"]],["Blazing Assault Slash: Full Combustion",["Nin","Ruis","Úr"]],["Flashing Steel: Sword Dance",["Luis","Tinne","Peithe"]]]},
+ "Alchemic Sharpshooter":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Tetrasomia",syn:[["Tri-Assault: Concurrence",["Fearn","Idad","Ebhadh"]],["Aqua Volley: Torrent",["Sail","Dair","Edad"]],["Ignis Plume: Eruption",["Nin","Cert","Emancholl"]]]},
+ "Sacred Guardian":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Penitence",syn:[["Zealous Conviction: Enforcer",["Luis","Tinne","Onn"]],["Rend Armor: Bulwark",["Sail","Gort","Idad"]],["Deliver Judgment: Judgment Day",["Beithe","Gétal","Iphin"]]]},
+ "Explosive Vanguard":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Spiral Auger",syn:[["Drill Charge: Whirlwind",["Nin","Dair","Peithe"]],["Dreadnought Burst: Detonator",["Beithe","Edad","Ebhadh"]],["Arc Impact: Overheat",["Luis","Ruis","Ailm"]]]},
+ "Arsenal Gunner":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Apex Arsenal",syn:[["Heavy Artillery: Bombardment",["Fearn","Gort","Óir"]],["Detonation: Lock On",["Beithe","Úath","Iphin"]],["Fatal Scope: Precision Optics",["Sail","Muin","Idad"]]]},
+ "Melodic Puppeteer":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Curtain Call",syn:[["Cutting Chorus: Crescendo",["Luis","Gétal","Straiph"]],["Downbeat Drop: Ensemble",["Fearn","Muin","Iphin"]],["Live Wire: Web Sensation",["Nin","Dair","Úr"]]]},
+ "Blazing Brawler":{bonus:"Min/Max Damage, Arcana Skill Bonus Damage",skill:"Raging Roar",syn:[["Piercing Gale: Charge",["Nin","Ailm","Emancholl"]],["Radiant Storm: Pinnacle",["Fearn","Cert","Uilleand"]],["Earthshaker: Crater",["Beithe","Úath","Straiph"]]]},
+ "Dark Diviner":{bonus:"Magic Attack Damage",skill:"Dark Convergence",syn:[["Polar Vortex: Hoarfrost",["Beithe","Straiph","Uilleand"]],["Shadow Flare: Purgation",["Luis","Úath","Onn"]],["Twilight Surge: Gloaming",["Sail","Gort","Emancholl"]]]},
+ "Forbidden Alchemist":{bonus:"All Elemental Alchemic Damage",skill:"Magnum Opus",syn:[["Fangs of Stone: Compression",["Sail","Ailm","Ebhadh"]],["Chemical Carnival: Backdraft",["Luis","Coll","Úr"]],["Elemental Compounding: Distillation",["Fearn","Ruis","Onn"]]]},
+ "Harmonic Saint":{bonus:"Healing Effect",skill:"Refulgent Concerto",syn:[["Pulse of Purification: Resonance",["Sail","Óir","Peithe"]],["Resonant Litany: Earsplitter",["Nin","Tinne","Muin"]],["Hymn of Resurrection: Chorus",["Fearn","Coll","Uilleand"]]]}
 };
+// Awakening Skill rank by Awakening level (unlocks at 31, Rank 1 at 50)
+const SKILL_RANK=[[31,"F"],[32,"E"],[33,"D"],[34,"C"],[35,"B"],[36,"A"],[37,"9"],[38,"8"],[39,"7"],[40,"6"],[42,"5"],[44,"4"],[46,"3"],[48,"2"],[50,"1"]];
+const AWK_MAX=50;
 const SPECIAL=new Set(["Beithe","Fearn","Nin","Luis","Sail"]);
 const SLOTS=[1,5,10,15,20];
 const AWK_EXP=[
@@ -260,7 +270,7 @@ function niceDate(k){return new Date(keyToUTC(k)).toLocaleDateString("en-US",{mo
 function secsSinceReset(ms){const p=pt(ms);return ((p.h-7+24)%24)*3600+p.mi*60+p.s;}
 
 /* ---------- State ---------- */
-const BLANK={v:1,arcana:"",awak:0,pan:0,eap:0,gp:{forge:0,armor:0,acc:0},runes:{},setup:{},daily:{key:"",done:{}},weekly:{key:"",done:{}},monthly:{key:"",done:{}}};
+const BLANK={v:1,arcana:"",awak:0,pan:0,eap:0,tower:0,gp:{forge:0,armor:0,acc:0},runes:{},setup:{},daily:{key:"",done:{}},weekly:{key:"",done:{}},monthly:{key:"",done:{}}};
 let S=JSON.parse(JSON.stringify(BLANK));
 const GEAR_DATA=[
   /* Add one entry per slot, e.g.
@@ -309,7 +319,9 @@ function render(){
   const dDone=bucket("daily",dk), wDone=bucket("weekly",wk), mDone=bucket("monthly",mk);
   const ctx={weekend};
   const skipD=i=>(i.weekdayOnly&&weekend)||(i.needsAwaken&&!(S.awak>0));
-  const [dd,dt]=countDone(DAILY,dDone,skipD), [wdn,wt]=countDone(WEEKLY,wDone), [sd,st]=countDone(SETUP,S.setup);
+  const inWindow=i=>(!i.from||dk>=i.from)&&(!i.until||dk<=i.until);
+  const daily=DAILY.filter(i=>inWindow(i)&&(!i.towerHot||wd===6||wd===0)), setup=SETUP.filter(inWindow);
+  const [dd,dt]=countDone(daily,dDone,skipD), [wdn,wt]=countDone(WEEKLY,wDone), [sd,st]=countDone(setup,S.setup);
   const hot=hotInfo(dk);
 
   /* strip */
@@ -324,12 +336,12 @@ function render(){
   /* left: checklists */
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   let L=`<section class="panel"><div class="panel-head"><h2>Today</h2><span class="mono muted">${dd}/${dt} · resets 7 AM PT</span></div>
-    <div class="progress"><i style="width:${pct(dd,dt)}%"></i></div>${checklist("daily",DAILY,dDone,ctx)}</section>`;
+    <div class="progress"><i style="width:${pct(dd,dt)}%"></i></div>${checklist("daily",daily,dDone,ctx)}</section>`;
   L+=`<section class="panel"><div class="panel-head"><h2>This week</h2><span class="mono muted">${wdn}/${wt} · week of ${niceDate(wk)}</span></div>
     <div class="progress"><i style="width:${pct(wdn,wt)}%"></i></div>${checklist("weekly",WEEKLY,wDone,ctx)}</section>`;
   L+=`<section class="panel"><div class="panel-head"><h2>This month</h2><span class="mono muted">resets on the 1st</span></div>${checklist("monthly",MONTHLY,mDone,ctx)}</section>`;
   L+=`<section class="panel"><div class="panel-head"><h2>Season setup</h2><span class="mono muted">${sd}/${st} · one time</span></div>
-    <div class="progress rune"><i style="width:${pct(sd,st)}%"></i></div>${checklist("setup",SETUP,S.setup,ctx)}</section>`;
+    <div class="progress rune"><i style="width:${pct(sd,st)}%"></i></div>${checklist("setup",setup,S.setup,ctx)}</section>`;
   document.getElementById("left").innerHTML=L;
 
   /* right: standing */
@@ -338,28 +350,40 @@ function render(){
   const panTodayDone=!!dDone.pan;
   const panAvail=panLeftDays-(panTodayDone?1:0);
   let panNote;
-  if(panNeed===0)panNote=`<span class="note good">All 84 stamps done. Claim the Day 84 box.</span>`;
+  if(dk>"2026-12-16")panNote=`<span class="note">Pan's attendance has ended. Claim any leftover rewards from Lorna by Jan 6.</span>`;
+  else if(panNeed===0)panNote=`<span class="note good">All 84 stamps done. Claim the Day 84 box.</span>`;
   else if(panNeed<=panAvail)panNote=`<span class="note good">On track: ${panNeed} stamps left, ${panAvail} days left to earn them${panAvail-panNeed>0?` (${panAvail-panNeed} spare)`:" — no spare days"}.</span>`;
   else panNote=`<span class="note warn">${panNeed} stamps left but only ${panAvail} days. Buy ${panNeed-panAvail} Attendance Pass${panNeed-panAvail>1?"es":""} (250,000 Gold each, up to 4 a week).</span>`;
   const eapDays=Math.max(0,daysBetween(dk,"2027-01-13")+1);
+  const towerDays=Math.max(0,daysBetween(dk,"2027-03-17")+1);
   const awk=S.awak, nextSlot=SLOTS.find(l=>l>awk);
+  const rank=[...SKILL_RANK].reverse().find(r=>awk>=r[0]), nextRank=SKILL_RANK.find(r=>r[0]>awk);
+  let awkNote;
+  if(!awk)awkNote="Not unlocked yet. Get an Arcana to Level 50 and Link 10, then do [Guide] The Seed and the Soil.";
+  else if(nextSlot)awkNote=`${SLOTS.filter(l=>l<=awk).length} of 5 rune slots open. Slot ${SLOTS.indexOf(nextSlot)+1} opens at level ${nextSlot}.`;
+  else if(!rank)awkNote="All 5 rune slots open. Your Awakening Skill unlocks at level 31.";
+  else if(nextRank)awkNote=`Awakening Skill at Rank ${rank[1]}. Rank ${nextRank[1]} at level ${nextRank[0]}.`;
+  else awkNote="Maxed: Awakening Skill at Rank 1. Stored EXP caps at 100,000, so spend it on other Arcanas.";
   const giveRow=(key,label)=>{const v=S.gp[key]||0;const nx=GIVE.find(g=>g[0]>v);
     return `<div class="stat"><div class="row"><span>${label}</span><span class="big">${v}/1000</span></div><div class="progress"><i style="width:${Math.min(100,v/10)}%"></i></div>
     <span class="note">${nx?`Next at ${nx[0]}: ${esc(nx[1])} (${nx[0]-v} pts)`:"Reward unlocked. Claim it with Efflam."}</span></div>`;};
   let R=`<section class="panel"><div class="panel-head"><h2>Where I'm at</h2><span class="muted"><small>Edit the numbers as you play</small></span></div>
    <div class="fields">
     <div class="field"><label for="f-arcana">Main Arcana</label><select id="f-arcana" data-f="arcana"><option value="">Choose…</option>${Object.keys(ARCANA).map(a=>`<option ${S.arcana===a?"selected":""}>${a}</option>`).join("")}</select></div>
-    <div class="field"><label for="f-awak">Awakening level (0 = locked)</label><input id="f-awak" data-f="awak" type="number" min="0" max="30" value="${S.awak}"></div>
-    <div class="field"><label for="f-pan">Pan stamps collected</label><input id="f-pan" data-f="pan" type="number" min="0" max="84" value="${S.pan}"></div>
+    <div class="field"><label for="f-awak">Awakening level (0 = locked)</label><input id="f-awak" data-f="awak" type="number" min="0" max="${AWK_MAX}" value="${S.awak}"></div>
+    <div class="field"><label for="f-tower">Tower of Erinn floor</label><input id="f-tower" data-f="tower" type="number" min="0" max="100" value="${S.tower}"></div>
+    ${dk<="2027-01-06"?`<div class="field"><label for="f-pan">Pan stamps collected</label><input id="f-pan" data-f="pan" type="number" min="0" max="84" value="${S.pan}"></div>`:""}
     <div class="field"><label for="f-eap">Adventure Pass level</label><input id="f-eap" data-f="eap" type="number" min="0" max="50" value="${S.eap}"></div>
     <div class="field"><label for="f-gp-forge">Fergseus Forge points</label><input id="f-gp-forge" data-f="gp.forge" type="number" min="0" max="1000" value="${S.gp.forge}"></div>
     <div class="field"><label for="f-gp-armor">Refined Armor points</label><input id="f-gp-armor" data-f="gp.armor" type="number" min="0" max="1000" value="${S.gp.armor}"></div>
     <div class="field"><label for="f-gp-acc">Forget-me-not points</label><input id="f-gp-acc" data-f="gp.acc" type="number" min="0" max="1000" value="${S.gp.acc}"></div>
    </div>
    <div style="margin-top:12px">
-    <div class="stat"><div class="row"><span>Arcana Awakening</span><span class="big">${awk}/30</span></div><div class="progress rune"><i style="width:${awk/30*100}%"></i></div>
-     <span class="note ${awk?"":"warn"}">${awk?(nextSlot?`${SLOTS.filter(l=>l<=awk).length} of 5 rune slots open. Slot ${SLOTS.indexOf(nextSlot)+1} opens at level ${nextSlot}.`:"All 5 rune slots open. Extra EXP is now stored for other Arcanas."):"Not unlocked yet. Get an Arcana to Level 50 and Link 10, then do [Guide] The Seed and the Soil."}</span></div>
-    <div class="stat"><div class="row"><span>Pan's attendance</span><span class="big">${S.pan}/84</span></div><div class="progress"><i style="width:${S.pan/84*100}%"></i></div>${panNote}</div>
+    <div class="stat"><div class="row"><span>Arcana Awakening</span><span class="big">${awk}/${AWK_MAX}</span></div><div class="progress rune"><i style="width:${awk/AWK_MAX*100}%"></i></div>
+     <span class="note ${awk?"":"warn"}">${esc(awkNote)}</span></div>
+    ${dk>="2026-12-17"?`<div class="stat"><div class="row"><span>Tower of Erinn</span><span class="big">${S.tower}/100</span></div><div class="progress"><i style="width:${S.tower}%"></i></div>
+     <span class="note">${S.tower>=100?"Top floor reached.":`${towerDays} days left in Season 1. 10 climbs a day.`}</span></div>`:""}
+    ${dk<="2027-01-06"?`<div class="stat"><div class="row"><span>Pan's attendance</span><span class="big">${S.pan}/84</span></div><div class="progress"><i style="width:${S.pan/84*100}%"></i></div>${panNote}</div>`:""}
     <div class="stat"><div class="row"><span>Erinn Adventure Pass</span><span class="big">${S.eap}/50</span></div><div class="progress"><i style="width:${S.eap/50*100}%"></i></div>
      <span class="note">${S.eap>=50?"Maxed: the Conqueror title is yours.":`${eapDays} days left. Up to 280 EXP a day, 1.5× on weekends.`}</span></div>
     ${giveRow("forge","Fergseus Forge (weapon)")}${giveRow("armor","Refined Armor")}${giveRow("acc","Forget-me-not Accessory")}
@@ -377,9 +401,9 @@ function render(){
   /* runes */
   const A=ARCANA[S.arcana];
   let RU=`<div class="panel-head"><h2>Ogham Runes${S.arcana?" · "+esc(S.arcana):""}</h2><span class="muted"><small>Tap a rune when you own it</small></span></div>`;
-  if(!A){RU+=`<div class="empty"><b>Choose your main Arcana</b> in "Where I'm at" to see its two rune synergies and which runes you still need.</div>`;}
+  if(!A){RU+=`<div class="empty"><b>Choose your main Arcana</b> in "Where I'm at" to see its three rune synergies and which runes you still need.</div>`;}
   else{
-    RU+=`<p class="note" style="margin:0 0 12px">Awakening bonus: <b>${esc(A.bonus)}</b>. Each synergy needs all 3 runes equipped, and higher grades make it stronger. The Hot Day selection box gives one full set: 1 Masterwork special rune and 2 Fine runes.</p><div class="syn">`;
+    RU+=`<p class="note" style="margin:0 0 12px">Awakening bonus: <b>${esc(A.bonus)}</b>. Awakening Skill: <b>${esc(A.skill)}</b> (from level 31, once per dungeon, 5 min cooldown). Each synergy needs all 3 runes equipped, and higher grades make it stronger. The Hot Day selection box gives one full set: 1 Masterwork special rune and 2 Fine runes.</p><div class="syn">`;
     for(const [name,set] of A.syn){const have=set.filter(r=>S.runes[r]).length;
       RU+=`<div class="syncard"><div class="row" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(name)}</h3><span class="mono ${have===3?"note good":"muted"}">${have}/3</span></div>
       <div class="runes">${set.map(r=>`<button class="runebtn ${SPECIAL.has(r)?"special":""} ${S.runes[r]?"have":""}" data-rune="${esc(r)}" aria-pressed="${!!S.runes[r]}"><span class="g">ᚑ</span>${esc(r)}${SPECIAL.has(r)?" <small>(special)</small>":""}</button>`).join("")}</div>
@@ -395,10 +419,12 @@ function render(){
   document.getElementById("gear").innerHTML=G;
 
   /* reference */
-  document.getElementById("ref").innerHTML=`<div class="panel-head"><h2>Quick reference</h2><span class="muted"><small>From the Nov 11 update notes</small></span></div>
+  document.getElementById("ref").innerHTML=`<div class="panel-head"><h2>Quick reference</h2><span class="muted"><small>From the Nov 11 and Dec 17 update notes</small></span></div>
    <div class="refgrid">
     <div><h3 style="margin-bottom:8px">Awakening EXP per clear</h3><div class="tablewrap"><table><thead><tr><th>Dungeon</th><th style="text-align:right">EXP</th></tr></thead><tbody>
-     ${AWK_EXP.map(r=>`<tr class="${r[2]?"hl":""}"><td>${esc(r[0])}${r[2]?' <small class="muted">· drops rune boxes</small>':""}</td><td class="num">${r[1]}</td></tr>`).join("")}</tbody></table></div></div>
+     ${AWK_EXP.map(r=>`<tr class="${r[2]?"hl":""}"><td>${esc(r[0])}${r[2]?' <small class="muted">· drops rune boxes</small>':""}</td><td class="num">${r[1]}</td></tr>`).join("")}</tbody></table></div>
+     <p class="note" style="margin:8px 0 0">Stored Awakening EXP now caps at 100,000. Above that, dungeons give none until you spend it down. Level 50 takes 900,710 EXP in total.</p>
+     <h3 style="margin:16px 0 8px">Awakening Skill rank by level</h3><div class="tablewrap"><table><thead><tr><th>Rank</th>${SKILL_RANK.map(r=>`<th>${r[1]}</th>`).join("")}</tr></thead><tbody><tr><td><b>Level</b></td>${SKILL_RANK.map(r=>`<td class="num">${r[0]}</td>`).join("")}</tr></tbody></table></div></div>
     <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
      <div><h3 style="margin-bottom:8px">Rerolling rune lines</h3><div class="tablewrap"><table><thead><tr><th>Lines locked</th><th>Cost</th></tr></thead><tbody>
       <tr><td>0</td><td>5,000 Gold + 1 Ogham Fragment</td></tr><tr><td>1</td><td>10,000 Gold + 3 Fragments + 1 Smoldering Thread</td></tr><tr><td>2</td><td>20,000 Gold + 5 Fragments + 1 Smoldering + 1 Frostflame Thread</td></tr></tbody></table></div></div>
